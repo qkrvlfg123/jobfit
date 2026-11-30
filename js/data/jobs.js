@@ -871,5 +871,85 @@ window.JOBFIT_JOBS = [
     url: "https://career.rememberapp.co.kr/job/posting/333946",
     source: "리멤버",
     note: "1년 계약직 공고. 세부 자격요건은 검색 결과에서 확인되지 않아 원문 확인 필요."
+  },
+  /* ===== 4차 보강 (2026-11-30, 데이터 분석 집중) ===== */
+
+  /* [1] 데이터 분석 */
+  {
+    id: "wanted-180914",
+    company: "캐시워크(넛지헬스케어)",
+    title: "데이터 분석가 — KPI 설계·대시보드",
+    field: "data-analysis",
+    location: "서울",
+    experience: "공고 버전별 상이(인턴 전환형·병역특례 포함)",
+    level: "가능성있음",
+    salary: { min: 3500, max: 4500, basis: "학사 4년 신입 추정" },
+    required: ["Python", "SQL", "데이터 분석"],
+    preferred: ["대시보드", "A/B 테스트", "지표 설계", "클라우드"],
+    keywords: ["퍼널", "리텐션", "AARRR", "헬스케어"],
+    url: "https://www.wanted.co.kr/wd/180914",
+    source: "원티드",
+    note: "국민 건강앱 캐시워크 운영사. Python·SQL로 직접 추출·가공·분석하는 역량을 필수로 요구. 같은 직무가 채용전환형 인턴(접수 2026-10-26 마감)·병역특례(2027-01-01까지)·석사 요건 버전으로 나뉘어 올라와 있어 원문에서 해당 버전 확인 필요. 헬스케어 도메인과 지표 분석이 겹치는 공고."
+  },
+  {
+    id: "wanted-394655",
+    company: "콘센트릭스서비스코리아",
+    title: "데이터 분석가",
+    field: "data-analysis",
+    location: "서울",
+    experience: "연차 미확인",
+    level: "가능성있음",
+    required: ["데이터 분석", "SQL"],
+    preferred: ["Python", "대시보드", "통계", "BI 도구"],
+    keywords: ["리포팅", "지표", "운영 데이터"],
+    url: "https://www.wanted.co.kr/wd/394655",
+    source: "원티드",
+    note: "경력·학력 조건이 검색 결과에서 확인되지 않음. 원문 확인 필요."
+  },
+  {
+    id: "estsoft-growth-analyst",
+    company: "이스트소프트",
+    title: "그로스 분석가 (Product Growth Analyst)",
+    field: "data-analysis",
+    location: "서울 서초구",
+    experience: "연차 미확인",
+    level: "가능성있음",
+    required: ["데이터 분석", "SQL", "A/B 테스트"],
+    preferred: ["Python", "지표 설계", "대시보드"],
+    keywords: ["그로스", "퍼널", "리텐션", "프로덕트"],
+    url: "https://kowork.kr/post/1815",
+    source: "kowork",
+    note: "정규직 그로스 분석 포지션. 경력 요건은 원문 확인 필요."
+  },
+  {
+    id: "wanted-396166",
+    company: "채널톡",
+    title: "Data Intelligence 팀 — 데이터 분석",
+    field: "data-analysis",
+    location: "서울",
+    experience: "연차 미확인",
+    level: "가능성있음",
+    required: ["데이터 분석", "SQL"],
+    preferred: ["Python", "지표 설계", "대시보드", "A/B 테스트"],
+    keywords: ["성장 전략", "퍼널", "KPI"],
+    url: "https://www.wanted.co.kr/wd/396166",
+    source: "원티드",
+    note: "데이터로 성장 전략을 설계하는 조직. 세부 자격요건은 검색 결과에서 확인되지 않음."
+  },
+  {
+    id: "wanted-298250",
+    company: "힐링페이퍼(강남언니)",
+    title: "Data Analyst (마켓 인사이트, 주니어)",
+    field: "data-analysis",
+    location: "서울",
+    experience: "경력 3년 이상",
+    level: "벽높음",
+    salary: { min: 4000, max: 5000, basis: "경력 3년 기준 추정" },
+    required: ["데이터 분석", "SQL", "통계"],
+    preferred: ["Python", "대시보드", "지표 설계"],
+    keywords: ["마켓 인사이트", "리서치", "의료 플랫폼"],
+    url: "https://www.wanted.co.kr/wd/298250",
+    source: "원티드",
+    note: "직무명은 주니어이나 데이터 분석·리서치·기획 경력 3년 이상을 요구. 의료 플랫폼 도메인이라 참고용으로 포함."
   }
 ];

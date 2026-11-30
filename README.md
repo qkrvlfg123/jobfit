@@ -9,7 +9,7 @@
 | 형태 | 순수 HTML/CSS/바닐라 JS, 빌드 단계 없음 |
 | 저장 | localStorage (`jobfit.v1.*` 키) |
 | 외부 호출 | GitHub 공개 API(비인증), pdf.js·mammoth.js CDN |
-| 공고 수 | 51건 / 6개 분야 |
+| 공고 수 | 56건 / 6개 분야 |
 | 수집 시점 | 2026-11-30 웹 검색(원티드·리멤버·링커리어·inthiswork·기업 채용 페이지) |
 
 ## 분야별 직무
@@ -112,7 +112,7 @@ jobfit/
 ├─ favicon.svg
 ├─ css/styles.css          단일 스타일시트(라이트·다크)
 └─ js/
-   ├─ data/jobs.js         분야 정의 + 공고 51건
+   ├─ data/jobs.js         분야 정의 + 공고 56건
    ├─ data/synonyms.js     한영 동의어 사전
    ├─ scorer.js            매칭 점수 모듈(교체 지점)
    ├─ store.js             localStorage + 지원자 기본값
