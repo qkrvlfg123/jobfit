@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>JobFit — 이력서·공고 매칭</title>
+<meta name="description" content="이력서와 깃허브 포트폴리오를 입력하면 데이터·AI 직무 공고와의 매칭 점수를 계산하는 정적 웹사이트. 모든 데이터는 브라우저에만 저장." />
+<link rel="icon" href="favicon.svg" />
+<link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+
+<header class="site-head">
+  <div class="wrap head-inner">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <div>
+        <h1>JobFit</h1>
+        <p class="brand-sub">이력서 · 깃허브 ↔ 데이터/AI 직무 공고 매칭</p>
+      </div>
+    </div>
+    <div class="status-strip" id="statusStrip" aria-live="polite"></div>
+  </div>
+  <nav class="tabs wrap" id="tabs" role="tablist" aria-label="단계 이동">
+    <button class="tab is-active" role="tab" aria-selected="true" data-tab="resume"><span class="step-no">1</span> 이력서 입력</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="portfolio"><span class="step-no">2</span> 포트폴리오</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="jobs"><span class="step-no">3</span> 공고 · 연봉 · 매칭</button>
+  </nav>
+</header>
+
+<main id="main" class="wrap">
+
+  <!-- ============ 1단계 ============ -->
+  <section class="panel is-active" id="panel-resume" role="tabpanel" aria-label="이력서 입력">
+    <div class="notice">
+      <strong>입력 내용은 이 브라우저에만 저장됨.</strong>
+      <span>localStorage에 보관하며 외부 서버로 전송하는 경로 없음. 새로고침 후에도 유지되고, 아래 초기화 버튼으로 전부 삭제 가능.</span>
+    </div>
+
+    <div class="mode-switch" role="group" aria-label="입력 방식 선택">
+      <button class="mode-btn is-active" data-mode="file">A · 파일 업로드</button>
+      <button class="mode-btn" data-mode="form">B · 폼 작성</button>
+    </div>
+
+    <!-- (A) 파일 -->
+    <div class="mode-pane is-active" id="mode-file">
+      <div class="card">
+        <h2>이력서 파일 업로드</h2>
+        <p class="muted">PDF는 pdf.js, docx는 mammoth.js로 브라우저 안에서 텍스트만 추출. 파일 자체는 어디로도 전송되지 않음.</p>
+        <div class="drop" id="drop" tabindex="0" role="button" aria-label="이력서 파일 선택">
+          <input type="file" id="fileInput" accept=".pdf,.docx" hidden />
+          <p class="drop-main">파일을 끌어다 놓거나 클릭해서 선택</p>
+          <p class="drop-sub">PDF · DOCX 지원 / .hwp 미지원</p>
+        </div>
+        <p class="hwp-hint">.hwp는 브라우저에서 파싱 불가. <button class="link-btn" data-go-mode="form">폼 작성(B)으로 입력</button>하거나 한글에서 PDF로 저장 후 업로드.</p>
+        <div id="fileStatus" class="file-status" hidden></div>
+        <div class="preview-head" id="previewHead" hidden>
+          <h3>추출 텍스트 미리보기</h3>
+          <span class="chip" id="charCount"></span>
+        </div>
+        <pre class="preview" id="filePreview" hidden></pre>
+      </div>
+    </div>
+
+    <!-- (B) 폼 -->
+    <div class="mode-pane" id="mode-form">
+      <form class="card" id="resumeForm" autocomplete="off">
+        <h2>이력서 폼 작성</h2>
+        <p class="muted">사람인·원티드 이력서 양식 기준 항목. 지원자 기본값이 채워져 있고 자유롭게 수정 가능.</p>
+
+        <fieldset>
+          <legend>인적사항</legend>
+          <div class="grid-2">
+            <label>이름<input name="name" type="text" /></label>
+            <label>GitHub<input name="github" type="text" placeholder="github.com/아이디" /></label>
+            <label>이메일<input name="email" type="email" /></label>
+            <label>희망 직무<input name="targetRole" type="text" /></label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>학력</legend>
+          <div class="grid-2">
+            <label>학교<input name="school" type="text" /></label>
+            <label>전공<input name="major" type="text" /></label>
+            <label>학위<input name="degree" type="text" /></label>
+            <label>졸업 상태<input name="gradStatus" type="text" /></label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>경력 · 경험</legend>
+          <div id="expList" class="repeat-list"></div>
+          <button type="button" class="ghost-btn" id="addExp">+ 경력 추가</button>
+        </fieldset>
+
+        <fieldset>
+          <legend>프로젝트</legend>
+          <div id="projList" class="repeat-list"></div>
+          <button type="button" class="ghost-btn" id="addProj">+ 프로젝트 추가</button>
+        </fieldset>
+
+        <fieldset>
+          <legend>스킬 태그</legend>
+          <label class="full">쉼표로 구분
+            <textarea name="skills" rows="3"></textarea>
+          </label>
+          <div class="tag-row" id="skillTags"></div>
+        </fieldset>
+
+        <fieldset>
+          <legend>자격증 · 어학</legend>
+          <div class="grid-2">
+            <label>자격증<input name="certs" type="text" /></label>
+            <label>어학<input name="language" type="text" /></label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>자기소개</legend>
+          <label class="full"><textarea name="intro" rows="5"></textarea></label>
+        </fieldset>
+
+        <div class="form-actions">
+          <button type="submit" class="primary-btn">저장</button>
+          <span class="saved-mark" id="savedMark" hidden>저장됨</span>
+        </div>
+      </form>
+    </div>
+
+    <div class="card danger-card">
+      <h3>저장 데이터 관리</h3>
+      <p class="muted" id="storageInfo"></p>
+      <button class="ghost-btn danger" id="clearAll">저장된 모든 데이터 삭제</button>
+    </div>
+  </section>
+
+  <!-- ============ 2단계 ============ -->
+  <section class="panel" id="panel-portfolio" role="tabpanel" aria-label="포트폴리오">
+    <div class="notice warn">
+      <strong>포트폴리오 정리 중.</strong>
+      <span>공개 레포 구성과 문서를 다듬는 중이라 설명이 비어 있거나 실험 단계인 레포가 섞여 있음.</span>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h2>깃허브 공개 레포</h2>
+          <p class="muted" id="ghMeta">불러오는 중…</p>
+        </div>
+        <div class="card-head-actions">
+          <input type="text" id="ghUser" class="inline-input" aria-label="깃허브 사용자명" />
+          <button class="ghost-btn" id="ghReload">다시 불러오기</button>
+        </div>
+      </div>
+      <p class="muted small">대표 프로젝트로 선택한 레포는 상단에 고정되고 매칭 점수에 가중치가 더해짐. 선택 상태는 브라우저에 저장.</p>
+      <div class="repo-grid" id="repoGrid"></div>
+    </div>
+  </section>
+
+  <!-- ============ 3단계 ============ -->
+  <section class="panel" id="panel-jobs" role="tabpanel" aria-label="공고 매칭">
+    <div class="card score-card">
+      <div class="card-head">
+        <div>
+          <h2>매칭 요약</h2>
+          <p class="muted" id="matchSummary"></p>
+        </div>
+        <div class="legend">
+          <span class="legend-item"><i class="dot ok"></i>겹치는 스킬</span>
+          <span class="legend-item"><i class="dot bad"></i>부족한 핵심 키워드</span>
+        </div>
+      </div>
+      <div class="gap-row" id="globalGaps"></div>
+    </div>
+
+    <div class="filters">
+      <div class="filter-group">
+        <span class="filter-label">분야</span>
+        <div class="filter-chips" id="fieldFilters"></div>
+      </div>
+      <div class="filter-group">
+        <span class="filter-label">가능성</span>
+        <div class="filter-chips" id="levelFilters"></div>
+      </div>
+      <div class="filter-group">
+        <span class="filter-label">보기</span>
+        <div class="filter-chips" id="viewFilters">
+          <button class="chip-btn is-on" data-view="grouped">분야별</button>
+          <button class="chip-btn" data-view="flat">점수순 전체</button>
+        </div>
+      </div>
+    </div>
+
+    <p class="muted small disclaimer">
+      공고는 2026-11-30 웹 검색 시점 스냅샷. 마감·경력·학력 조건은 원문 링크에서 재확인 필요.
+      연봉은 시장 추정치이며 협의·회사별로 다름.
+    </p>
+
+    <div id="jobsArea"></div>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p>JobFit · 정적 사이트 · 서버·DB 없음 · 입력 데이터는 브라우저 localStorage에만 저장.</p>
+    <p class="muted small">공고·연봉 정보는 참고용 추정치. 지원 전 원문 공고 확인 필요.</p>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js" defer></script>
+<!-- 개인정보 초기값(로컬 전용, 배포본에는 포함되지 않음 / 없으면 빈 양식) -->
+<script src="js/data/profile.local.js" defer onerror="void 0"></script>
+<script src="js/data/synonyms.js" defer></script>
+<script src="js/data/jobs.js" defer></script>
+<script src="js/scorer.js" defer></script>
+<script src="js/store.js" defer></script>
+<script src="js/resume.js" defer></script>
+<script src="js/github.js" defer></script>
+<script src="js/app.js" defer></script>
+</body>
+</html>
