@@ -544,5 +544,205 @@ window.JOBFIT_JOBS = [
     url: "https://www.wanted.co.kr/wd/386708",
     source: "원티드",
     note: "실무 경력 5년 이상 12년 이하 요건."
+  },
+  /* ===== 2차 보강 (2026-11-30 추가 검색) ===== */
+
+  /* [1] 데이터 분석 */
+  {
+    id: "skintelix-da-intern",
+    company: "SK인텔릭스",
+    title: "데이터 분석 인턴 (체험형)",
+    field: "data-analysis",
+    location: "서울",
+    experience: "인턴",
+    level: "지원가능",
+    salary: { min: 2800, max: 3400, basis: "인턴 처우 추정" },
+    required: ["SQL", "Python", "데이터 분석"],
+    preferred: ["시각화", "대시보드", "통계"],
+    keywords: ["pandas", "데이터 추출", "리포팅"],
+    url: "https://inthiswork.com/?p=399949",
+    source: "inthiswork",
+    note: "SQL(다중 테이블 조인·윈도우 함수·CTE)과 Python(pandas·matplotlib) 모두 필수로 명시. 신입이 요건을 그대로 맞춰볼 수 있는 공고."
+  },
+
+  /* [2] 데이터 사이언스·ML */
+  {
+    id: "deepauto-ai-intern",
+    company: "DeepAuto.ai",
+    title: "[전환형 인턴] AI Engineer",
+    field: "ds-ml",
+    location: "서울",
+    experience: "인턴(정규직 전환형)",
+    level: "지원가능",
+    salary: { min: 3000, max: 3800, basis: "전환형 인턴 처우 추정" },
+    required: ["Python", "딥러닝", "논문 구현"],
+    preferred: ["PyTorch", "LLM", "모델 평가"],
+    keywords: ["추론 최적화", "연구", "실험"],
+    url: "https://inthiswork.com/?p=421356",
+    source: "inthiswork",
+    note: "전환형 인턴 공고. 논문 구현·실험 비중이 큰 조직."
+  },
+  {
+    id: "wanted-342219",
+    company: "딥아이",
+    title: "AI 엔지니어",
+    field: "ds-ml",
+    location: "서울",
+    experience: "연차 미확인",
+    level: "가능성있음",
+    required: ["Python", "딥러닝", "머신러닝"],
+    preferred: ["PyTorch", "데이터 전처리", "모델 평가"],
+    keywords: ["모델 개발", "서비스 적용"],
+    url: "https://www.wanted.co.kr/wd/342219",
+    source: "원티드",
+    note: "경력·학력 조건이 검색 결과에서 확인되지 않음. 원문에서 요건 확인 필요."
+  },
+  {
+    id: "neurocle-dl-researcher",
+    company: "뉴로클(Neurocle)",
+    title: "AI 딥러닝 연구원 (전문연구요원 가능)",
+    field: "ds-ml",
+    location: "서울",
+    experience: "신입~경력",
+    level: "가능성있음",
+    required: ["딥러닝", "Python", "컴퓨터비전"],
+    preferred: ["PyTorch", "데이터 전처리", "모델 평가"],
+    keywords: ["머신비전", "세그멘테이션", "검출"],
+    url: "https://cse.snu.ac.kr/ko/community/notice/25782",
+    source: "서울대 공고 게시판",
+    note: "의료가 아닌 산업용 머신비전 기업. 비전 모델 경험을 도메인 무관하게 쌓는 경로로 참고."
+  },
+
+  /* [3] 의료·바이오 AI */
+  {
+    id: "wanted-377062",
+    company: "휴이노(추정)",
+    title: "AI팀 생체신호 알고리즘 연구",
+    field: "medical-ai",
+    location: "서울 강남구",
+    experience: "연차 미확인",
+    level: "가능성있음",
+    salary: { min: 3800, max: 4800, basis: "학사 4년 신입 추정" },
+    required: ["생체신호", "딥러닝", "Python"],
+    preferred: ["ECG", "PPG", "PyTorch", "시계열"],
+    keywords: ["부정맥", "웨어러블", "SaMD", "임상시험"],
+    url: "https://www.wanted.co.kr/wd/377062",
+    source: "원티드",
+    note: "검색 결과 기준 휴이노 공고로 추정. 회사·요건 원문 재확인 필요. 심전도·Vital Sign 알고리즘 연구와 의료기기 인허가 기술 지원이 함께 묶인 포지션."
+  },
+
+  /* [4] 헬스케어·임상 데이터 */
+  {
+    id: "kakaohealth-rwe-dm",
+    company: "카카오헬스케어",
+    title: "[계약] 헬스케어 RWE Data Manager (경력 무관)",
+    field: "health-data",
+    location: "경기 성남 판교",
+    experience: "경력 무관(계약직)",
+    level: "지원가능",
+    salary: { min: 3200, max: 4000, basis: "계약직 처우 추정" },
+    required: ["데이터 분석", "SQL", "데이터 전처리"],
+    preferred: ["임상데이터", "OMOP-CDM", "Python", "통계"],
+    keywords: ["탐색적 분석", "EMR", "코호트"],
+    url: "https://inthiswork.com/?p=381018",
+    source: "inthiswork",
+    note: "경력 무관으로 모집하는 계약직. 의료데이터 탐색·전처리가 주 업무라 임상데이터 실무 진입 경로로 현실성 높음."
+  },
+
+  /* [5] 바이오인포매틱스·유전체 */
+  {
+    id: "wanted-375208",
+    company: "디코드셀",
+    title: "단일세포·공간전사체 데이터 분석",
+    field: "bioinfo",
+    location: "서울",
+    experience: "연차 미확인",
+    level: "가능성있음",
+    required: ["단일세포", "RNA-seq", "Python"],
+    preferred: ["공간전사체", "R", "오믹스", "통계"],
+    keywords: ["Seurat", "Scanpy", "클러스터링", "세포 주석"],
+    url: "https://www.wanted.co.kr/wd/375208",
+    source: "원티드",
+    note: "scRNA-seq·공간전사체 분석 경험을 필수로 요구. QC·클러스터링·주석 등 분석 파이프라인 업무."
+  },
+
+  /* [6] 데이터 엔지니어링(입문) */
+  {
+    id: "wanted-384775",
+    company: "데이터다이나믹스",
+    title: "Big Data 데이터 엔지니어 (Python)",
+    field: "data-eng",
+    location: "경기 용인",
+    experience: "신입 또는 1~10년",
+    level: "지원가능",
+    required: ["Python", "데이터 파이프라인", "SQL"],
+    preferred: ["클라우드", "Airflow", "Linux"],
+    keywords: ["수집", "정제", "적재", "AI 연동"],
+    url: "https://www.wanted.co.kr/wd/384775",
+    source: "원티드",
+    note: "신입 지원 가능으로 표기(또는 경력 1~10년). 4년제 졸업 이상, 상시채용."
+  },
+  {
+    id: "kodata-db-crawling",
+    company: "한국평가데이터",
+    title: "[DB 수집 및 웹 크롤링] 계약직원",
+    field: "data-eng",
+    location: "서울",
+    experience: "경력 무관(계약직)",
+    level: "지원가능",
+    salary: { min: 2800, max: 3400, basis: "계약직 처우 추정" },
+    required: ["Python", "데이터 전처리"],
+    preferred: ["SQL", "데이터 파이프라인"],
+    keywords: ["웹 크롤링", "DB 구축", "데이터 수집"],
+    url: "https://inthiswork.com/?p=411435",
+    source: "inthiswork",
+    note: "계약직 데이터 수집 업무. 파이프라인 실무 경험을 쌓는 진입 경로이며 분석 직무와는 성격이 다름."
+  },
+  {
+    id: "wanted-382307",
+    company: "위시드",
+    title: "데이터 엔지니어",
+    field: "data-eng",
+    location: "서울",
+    experience: "경력 2~5년",
+    level: "벽높음",
+    required: ["데이터 파이프라인", "SQL", "Python"],
+    preferred: ["클라우드", "Airflow", "데이터 모델링"],
+    keywords: ["ETL", "DW", "운영"],
+    url: "https://www.wanted.co.kr/wd/382307",
+    source: "원티드",
+    note: "경력 2~5년 요건."
+  },
+  {
+    id: "wanted-355267",
+    company: "핀다(FINDA)",
+    title: "Data Engineer",
+    field: "data-eng",
+    location: "서울",
+    experience: "경력 2년 이상",
+    level: "벽높음",
+    salary: { min: 4500, max: 6000, basis: "핀테크 경력 2년 기준 추정" },
+    required: ["데이터 파이프라인", "SQL", "Python"],
+    preferred: ["Airflow", "클라우드", "Spark"],
+    keywords: ["대출 데이터", "ETL", "실시간"],
+    url: "https://www.wanted.co.kr/wd/355267",
+    source: "원티드",
+    note: "경력 2년 이상 요건."
+  },
+  {
+    id: "wanted-274099",
+    company: "넷마블",
+    title: "데이터 엔지니어 (Data Engineer)",
+    field: "data-eng",
+    location: "서울 구로",
+    experience: "경력 3년 이상",
+    level: "벽높음",
+    salary: { min: 4500, max: 6500, basis: "대형 게임사 경력 기준 추정" },
+    required: ["데이터 파이프라인", "SQL", "Spark"],
+    preferred: ["Python", "Airflow", "클라우드", "대용량 데이터"],
+    keywords: ["로그 데이터", "ETL", "DW"],
+    url: "https://www.wanted.co.kr/wd/274099",
+    source: "원티드",
+    note: "경력 3년 이상 요건."
   }
 ];
