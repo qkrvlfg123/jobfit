@@ -184,26 +184,40 @@ check("4건이어도 상한 +6", four.bonus, 6);
 
 check("합계는 100 상한", S.scoreJob(pinnedProfile("sql docker airflow 사용"), bonusJob).score <= 100, true);
 
-/* ---------- (e) 알려진 결함: 영문 용어 + 한글 조사 ---------- */
+/* ---------- (e) 영문 용어 + 한글 조사 ---------- */
 
-group("(e) 알려진 결함 — 영문 용어에 한글 조사가 붙으면 미인식");
+group("(e) 경계 검사 — 영문 용어에 한글 조사가 붙는 경우");
 
-/* containsForm 의 경계 검사가 라틴 용어 뒤에 공백 또는 문장 끝만 허용하므로
-   "SQL로" "Python을" 같은 표기가 걸러진다. 한글 이력서에서 흔한 형태이고
-   점수를 실제보다 낮게 만든다.
-   아래 단정은 "고쳐야 할 목표"가 아니라 "현재 이렇게 동작함"을 고정한 기록.
-   수정하면 전체 공고 점수가 바뀌므로 별도 판단이 필요하다.
-   고칠 때의 수정 지점: scorer.js 의 containsForm 경계 패턴
-   (공백 대신 "라틴·숫자·+#. 가 아닌 문자"를 경계로 인정). */
+/* containsForm 은 경계를 "라틴 토큰을 이룰 수 없는 문자"로 판정하므로
+   한글 조사가 바로 붙은 표기도 인식한다. 자유 서술 이력서(PDF·DOCX 업로드)에서
+   흔한 형태이고, 공백 경계만 인정하던 과거 동작에서는 전부 미인식이었다. */
 
-check("SQL(조사 없음) 인식", S.hasTerm(S.normalize("SQL"), "sql"), true);
-check("SQL로 미인식 (현재 동작)", S.hasTerm(S.normalize("SQL로 집계"), "sql"), false);
-check("Python을 미인식 (현재 동작)", S.hasTerm(S.normalize("Python을 사용"), "python"), false);
-check("Docker를 미인식 (현재 동작)", S.hasTerm(S.normalize("Docker를 사용"), "docker"), false);
-check("git으로 미인식 (현재 동작)", S.hasTerm(S.normalize("git으로 관리"), "git"), false);
+check("SQL(조사 없음)", S.hasTerm(S.normalize("SQL"), "sql"), true);
+check("SQL로", S.hasTerm(S.normalize("SQL로 집계"), "sql"), true);
+check("Python을", S.hasTerm(S.normalize("Python을 사용"), "python"), true);
+check("Docker를", S.hasTerm(S.normalize("Docker를 사용"), "docker"), true);
+check("git으로", S.hasTerm(S.normalize("git으로 관리"), "git"), true);
+check("PyTorch로", S.hasTerm(S.normalize("PyTorch로 학습"), "pytorch"), true);
 
-/* 한글 표기는 부분 문자열로 비교하므로 조사가 붙어도 인식됨 */
-check("한글 표기는 조사 영향 없음", S.hasTerm(S.normalize("파이썬과 함께"), "python"), true);
+/* 한글 표기는 부분 문자열로 비교하므로 조사 영향 없음 */
+check("한글 표기도 그대로", S.hasTerm(S.normalize("파이썬과 함께"), "python"), true);
+
+group("(e-2) 경계 검사 — 오탐이 생기지 않는지");
+
+/* 라틴 문자가 이어지는 경우는 다른 단어이므로 인식하지 않아야 한다 */
+check("pythonic 은 python 아님", S.hasTerm(S.normalize("pythonic 코드"), "python"), false);
+check("mysqli 는 sql 아님", S.hasTerm(S.normalize("mysqli 사용"), "sql"), false);
+check("aid 는 ai 아님", S.hasTerm(S.normalize("aid 지원"), "ai"), false);
+check("무관한 한글 문장", S.hasTerm(S.normalize("문학을 전공함"), "python"), false);
+
+/* 자유 서술 이력서 전체 경로에서도 반영되는지 */
+var freeText = S.buildProfile({
+  resumeText: "Python을 주로 사용하며 SQL로 데이터를 집계했고 Docker를 이용해 환경을 구성함"
+});
+var freeJob = { id: "free", required: ["python", "sql"], preferred: ["docker"], keywords: [] };
+var freeResult = S.scoreJob(freeText, freeJob);
+check("조사가 붙은 이력서도 필수 2건 충족", freeResult.matchedRequired.length, 2);
+checkAtLeast("조사가 붙은 이력서 점수", freeResult.score, 90);
 
 /* ---------- 결과 ---------- */
 

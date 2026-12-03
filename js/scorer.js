@@ -87,12 +87,23 @@
     return [n];
   }
 
-  /* 라틴 단어는 경계 검사, 한글은 부분 문자열 허용 */
+  /* 라틴 단어는 경계 검사, 한글은 부분 문자열 허용.
+
+     경계를 공백·문장끝으로만 보면 한글 이력서에서 흔한 "sql로" "python을"
+     "docker를" "git으로" 가 전부 미인식된다. 그래서 경계를 "라틴 토큰을
+     이룰 수 없는 문자"로 판정한다. normalize() 를 지난 텍스트에는
+     [0-9a-z가-힣+#. ] 만 남으므로 뒤에 붙은 조사가 경계로 인정된다.
+     한편 "pythonic" 처럼 라틴 문자가 이어지는 경우는 여전히 미인식이고,
+     "node.js" 는 . 을 토큰 문자로 두어 한 덩어리로 유지된다. */
+  var LATIN_TOKEN = "0-9a-z+#.";
+  var LATIN_FORM_RE = new RegExp("^[" + LATIN_TOKEN + " ]+$");
+
   function containsForm(haystack, form) {
     if (!form) return false;
-    if (/^[0-9a-z+#. ]+$/.test(form)) {
+    if (LATIN_FORM_RE.test(form)) {
       var esc = form.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-      return new RegExp("(^| )" + esc + "( |$)").test(haystack);
+      var boundary = "[^" + LATIN_TOKEN + "]";
+      return new RegExp("(^|" + boundary + ")" + esc + "(" + boundary + "|$)").test(haystack);
     }
     return haystack.indexOf(form) !== -1;
   }
