@@ -158,7 +158,6 @@
       strategy: "keyword-overlap-v1",
       text: augment(normalize(resumePart + " " + allRepoPart)),
       resumeOnly: augment(normalize(resumePart)),
-      pinnedText: augment(normalize(pinnedPart)),
       /* 가산 판정은 함의 확장 없이 대표 repo 가 직접 언급한 역량만 사용 */
       pinnedDirect: normalize(pinnedPart),
       hasResume: normalize(resumePart).length > 30,
