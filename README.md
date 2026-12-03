@@ -1,6 +1,35 @@
 # JobFit — 이력서·공고 매칭 정적 사이트
 
-이력서(파일 또는 폼)와 깃허브 공개 레포를 입력하면 데이터·AI 계열 공고와의 매칭 점수를 계산해 분야별로 보여주는 클라이언트 사이드 정적 사이트. 서버·백엔드·DB 없음. 입력 데이터는 브라우저 localStorage에만 저장.
+- 이력서와 깃허브 공개 레포를 넣으면 데이터·AI 계열 공고 56건과의 매칭 점수를 0~100으로 계산.
+- 점수 근거를 겹치는 스킬·부족한 필수 키워드로 나눠 보여주고, 자주 빠지는 역량을 모아 표시.
+- 서버·DB 없는 정적 사이트. 입력값은 브라우저 localStorage에만 남고 외부로 나가지 않음.
+
+## 🔗 Live Demo
+
+<!-- DEMO: https://biojob-qkrvlfg123.vercel.app -->
+
+https://biojob-qkrvlfg123.vercel.app
+
+Vercel Authentication(Deployment Protection)이 켜져 있어 배포 계정으로 로그인한 상태에서만 열림. 링크만으로는 열람 불가.
+
+### 스크린샷
+
+TODO — `docs/screenshot.png` 미작성. 추가하면 아래 주석을 해제.
+
+<!-- ![JobFit 3단계 화면](docs/screenshot.png) -->
+
+## 바로 써보기
+
+```bash
+git clone https://github.com/qkrvlfg123/jobfit.git
+cd jobfit
+python -m http.server 8080
+# 브라우저에서 http://localhost:8080 열기
+```
+
+빌드 단계 없음. `index.html`을 파일로 바로 열어도 동작하지만, 정적 서버로 여는 쪽이 CDN·GitHub API 호출에서 문제가 적음.
+
+테스트는 `node test/scorer.test.js`로 실행(의존성 없음).
 
 ## 구성
 
@@ -111,23 +140,38 @@ jobfit/
 ├─ index.html              3단계 탭 구조
 ├─ favicon.svg
 ├─ css/styles.css          단일 스타일시트(라이트·다크)
-└─ js/
-   ├─ data/jobs.js         분야 정의 + 공고 56건
-   ├─ data/synonyms.js     한영 동의어 사전
-   ├─ scorer.js            매칭 점수 모듈(교체 지점)
-   ├─ store.js             localStorage + 지원자 기본값
-   ├─ resume.js            1단계 파일 파싱·폼
-   ├─ github.js            2단계 공개 레포 조회·대표 선택
-   └─ app.js               탭·필터·공고 렌더링
+├─ js/
+│  ├─ data/jobs.js         분야 정의 + 공고 56건
+│  ├─ data/synonyms.js     한영 동의어 사전
+│  ├─ scorer.js            매칭 점수 모듈(교체 지점)
+│  ├─ store.js             localStorage + 지원자 기본값
+│  ├─ resume.js            1단계 파일 파싱·폼
+│  ├─ github.js            2단계 공개 레포 조회·대표 선택
+│  └─ app.js               탭·필터·공고 렌더링
+└─ test/scorer.test.js     scorer 유닛 테스트(node 단독 실행)
 ```
 
-## 로컬 실행
-
-빌드 없음. `index.html`을 브라우저로 열면 동작. 정적 서버를 쓸 경우:
+## 테스트
 
 ```bash
-python -m http.server 8080
+node test/scorer.test.js
 ```
+
+`test/scorer.test.js` 한 파일. 빌드 도구·외부 의존성 없이 node 표준 모듈만 쓰고, `vm` 컨텍스트에 `window`를 만들어 `synonyms.js`·`scorer.js`를 그대로 평가하므로 소스 수정이 필요 없음. 실패 시 종료 코드 1.
+
+| 그룹 | 확인 내용 |
+| --- | --- |
+| (a) 함의 규칙 | PyTorch → 딥러닝 → 머신러닝 확장, 가산 판정 경로에는 확장 미적용 |
+| (b) 동의어 | 파이썬 ↔ python ↔ python3 양방향 |
+| (c) scoreJob | 필수 전부 충족 시 100, 하나도 없으면 0, 입력 없음과 구분 |
+| (d) 대표 repo 가산 | 1건 제외, 2건 +4, 3건 +6, 4건도 +6 상한 |
+| (e) 알려진 결함 | 영문 용어 + 한글 조사 미인식 |
+
+### 알려진 결함 — 영문 용어에 한글 조사가 붙는 경우
+
+`scorer.js`의 `containsForm`은 라틴 표기를 단어 경계로 검사하면서 뒤쪽 경계를 공백 또는 문장 끝으로만 인정. 그래서 한글 이력서에 흔한 `SQL로`, `Python을`, `Docker를`, `git으로` 표기가 미인식 처리되고 점수가 실제보다 낮게 나옴. 한글 표기(`파이썬과`)는 부분 문자열로 비교하므로 영향 없음.
+
+(e) 그룹은 이 동작을 현재 상태로 고정해 둔 기록이며 수정 목표가 아님. 고치면 공고 56건의 점수가 모두 바뀌므로 별도 판단 필요. 수정 지점은 `containsForm`의 경계 패턴으로, 공백 대신 "라틴·숫자·`+#.`가 아닌 문자"를 경계로 인정하면 해결.
 
 ## 공고 데이터 갱신
 
