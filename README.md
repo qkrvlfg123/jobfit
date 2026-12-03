@@ -6,11 +6,13 @@
 
 ## 🔗 Live Demo
 
-<!-- DEMO: https://biojob-qkrvlfg123.vercel.app -->
+<!-- DEMO: https://biojob-data.vercel.app -->
 
-https://biojob-qkrvlfg123.vercel.app
+**https://biojob-data.vercel.app**
 
-Vercel Authentication(Deployment Protection)이 켜져 있어 배포 계정으로 로그인한 상태에서만 열림. 링크만으로는 열람 불가.
+로그인 없이 열람 가능. 이력서·폼 입력은 열어본 브라우저의 localStorage에만 저장되고 외부로 전송되지 않으므로, 방문자끼리 입력 내용이 섞이거나 공유되지 않음.
+
+구 주소 `biojob-qkrvlfg123.vercel.app`, `jobfit-ecru.vercel.app`도 같은 배포를 가리킴.
 
 ### 스크린샷
 
