@@ -219,6 +219,69 @@ var freeResult = S.scoreJob(freeText, freeJob);
 check("조사가 붙은 이력서도 필수 2건 충족", freeResult.matchedRequired.length, 2);
 checkAtLeast("조사가 붙은 이력서 점수", freeResult.score, 90);
 
+/* ---------- (f) 가중치·동의어·추천 상승폭 ----------
+   역방향 시험(test/selftest_mutations.js)에서 아래 여섯 가지를 일부러 바꿨을 때
+   테스트가 전부 통과해 버렸다. 그 빈틈을 메우려고 추가한 그룹. */
+
+group("(f) 가중치 — 우대와 키워드의 비중이 다른지");
+
+var weightJob = { id: "weight", required: ["python"], preferred: ["docker"], keywords: ["git"] };
+/* hasResume 는 정규화 후 30자 넘는 본문에서만 참이므로 길이를 충분히 둔다 */
+var prefProfile = S.buildProfile({
+  resumeText: "데이터 분석 지원서입니다. python 을 주로 쓰고 docker 컨테이너로 환경을 구성했습니다"
+});
+var kwProfile = S.buildProfile({
+  resumeText: "데이터 분석 지원서입니다. python 을 주로 쓰고 git 으로 버전관리를 했습니다"
+});
+check("두 이력서 모두 인식", prefProfile.hasResume && kwProfile.hasResume, true);
+
+check("필수+우대 충족 시 90점", S.scoreJob(prefProfile, weightJob).score, 90);
+check("필수+키워드 충족 시 70점", S.scoreJob(kwProfile, weightJob).score, 70);
+check("우대가 키워드보다 큰 비중",
+  S.scoreJob(prefProfile, weightJob).score > S.scoreJob(kwProfile, weightJob).score, true);
+
+group("(f-2) 빈 항목과 입력 없음 처리");
+
+/* 우대·키워드가 비어 있는 공고는 그 항목을 충족한 것으로 본다(비중을 필수에 몰지 않음) */
+var reqOnlyJob = { id: "reqonly", required: ["python", "sql"], preferred: [], keywords: [] };
+var reqOnlyProfile = S.buildProfile({
+  resumeText: "데이터 분석 지원서입니다. python 과 sql 을 업무에서 사용한 경험이 있습니다"
+});
+check("우대·키워드가 비면 필수만으로 100점", S.scoreJob(reqOnlyProfile, reqOnlyJob).score, 100);
+
+/* 반대로 입력이 없으면 항목이 비어 있어도 0점이어야 한다(점수를 만들어내지 않음) */
+var allEmptyJob = { id: "empty", required: [], preferred: [], keywords: [] };
+check("입력이 없으면 빈 공고에도 0점", S.scoreJob(S.buildProfile({}), allEmptyJob).score, 0);
+check("입력이 있으면 빈 공고는 100점",
+  S.scoreJob(reqOnlyProfile, allEmptyJob).score, 100);
+
+group("(f-3) 동의어 사전이 점수 경로에 실제로 쓰이는지");
+
+check("쿼리 표기로 sql 조회", S.hasTerm(S.normalize("쿼리 작성 경험"), "sql"), true);
+check("mysql 표기로 sql 조회", S.hasTerm(S.normalize("mysql 운영"), "sql"), true);
+check("동의어로도 필수 충족",
+  S.scoreJob(S.buildProfile({
+    resumeText: "데이터 분석 지원서입니다. 쿼리 작성과 파이썬 사용 경험이 있습니다"
+  }),
+    { id: "syn", required: ["python", "sql"], preferred: [], keywords: [] }).matchedRequired.length, 2);
+/* 사전에 없는 표기가 끼어들면 안 된다 */
+check("aid 는 sql 아님", S.hasTerm(S.normalize("aid 지원"), "sql"), false);
+check("pandas 는 sql 아님", S.hasTerm(S.normalize("pandas 사용"), "sql"), false);
+
+group("(f-4) 부족 항목의 기대 상승폭");
+
+var gapJob = { id: "gap", required: ["python", "sql"], preferred: ["docker"], keywords: [] };
+var gapResult = S.scoreJob(S.buildProfile({
+  resumeText: "데이터 분석 지원서입니다. python 을 업무에서 사용한 경험이 있습니다"
+}), gapJob);
+var gainOf = function (term) {
+  var hit = (gapResult.suggestions || []).filter(function (s) { return s.term === term; })[0];
+  return hit ? hit.gain : null;
+};
+check("필수 2건 중 1건 부족 시 상승폭 30", gainOf("sql"), 30);
+check("우대 1건 부족 시 상승폭 30", gainOf("docker"), 30);
+check("이미 충족한 항목은 추천에 없음", gainOf("python"), null);
+
 /* ---------- 결과 ---------- */
 
 console.log("\n" + "-".repeat(52));

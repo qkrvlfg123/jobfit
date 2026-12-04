@@ -31,7 +31,7 @@ python -m http.server 8080
 
 빌드 단계 없음. `index.html`을 파일로 바로 열어도 동작하지만, 정적 서버로 여는 쪽이 CDN·GitHub API 호출에서 문제가 적음.
 
-테스트는 `node test/scorer.test.js`로 실행(의존성 없음).
+테스트는 `node test/scorer.test.js`로 실행하고, 그 테스트가 실제로 무엇을 막는지는 `node test/selftest_mutations.js`로 확인(둘 다 의존성 없음).
 
 ## 구성
 
@@ -150,13 +150,16 @@ jobfit/
 │  ├─ resume.js            1단계 파일 파싱·폼
 │  ├─ github.js            2단계 공개 레포 조회·대표 선택
 │  └─ app.js               탭·필터·공고 렌더링
-└─ test/scorer.test.js     scorer 유닛 테스트(node 단독 실행)
+└─ test/
+   ├─ scorer.test.js      scorer 유닛 테스트(node 단독 실행)
+   └─ selftest_mutations.js  위 테스트의 역방향 시험
 ```
 
 ## 테스트
 
 ```bash
-node test/scorer.test.js
+node test/scorer.test.js          # 유닛 테스트 58건
+node test/selftest_mutations.js   # 위 테스트의 역방향 시험 16가지
 ```
 
 `test/scorer.test.js` 한 파일. 빌드 도구·외부 의존성 없이 node 표준 모듈만 쓰고, `vm` 컨텍스트에 `window`를 만들어 `synonyms.js`·`scorer.js`를 그대로 평가하므로 소스 수정이 필요 없음. 실패 시 종료 코드 1.
@@ -169,6 +172,16 @@ node test/scorer.test.js
 | (d) 대표 repo 가산 | 1건 제외, 2건 +4, 3건 +6, 4건도 +6 상한 |
 | (e) 경계 검사 | 영문 용어 + 한글 조사 인식 |
 | (e-2) 오탐 방지 | `pythonic`≠`python`, `mysqli`≠`sql`, `aid`≠`ai` |
+| (f) 가중치 | 필수 0.6 / 우대 0.3 / 키워드 0.1 의 비중 차이를 점수로 확인 |
+| (f-2) 빈 항목 | 우대·키워드가 빈 공고는 100점, 입력이 없으면 0점 |
+| (f-3) 동의어 경로 | `쿼리`·`mysql`로 `sql` 충족, 사전에 없는 표기는 불인정 |
+| (f-4) 추천 상승폭 | 부족한 필수·우대의 기대 상승폭 값 |
+
+### 역방향 시험
+
+`test/selftest_mutations.js`는 `js/`·`test/`를 임시 폴더로 복사해 16가지로 일부러 바꾸고(가중치, 가산 상한과 조건, 경계 판정, 점수 상한, 동의어 사전 추가·삭제, 충족 비율 분모, 소문자 변환, 함의 확장, 추천 상승폭) 유닛 테스트가 실패하는지 확인. 14가지가 잡히고, 잡히지 않는 2가지는 근거를 스크립트에 적어 둠 — 화면을 그리는 `js/app.js`는 DOM 이 필요해 테스트 범위 밖이고, 공고 데이터는 테스트가 각 케이스에서 직접 만들므로 파일 내용이 검사 대상이 아님.
+
+처음 돌렸을 때 여섯 가지가 잡히지 않았다. 우대와 키워드 가중치를 맞바꿔도, 동의어 사전에서 `sql` 묶음을 지워도, 추천 상승폭 계산을 절반으로 줄여도 43건이 전부 통과했다. (f)~(f-4) 그룹이 그 빈틈을 메운 테스트.
 
 ### 수정 기록 — 영문 용어에 한글 조사가 붙는 경우
 

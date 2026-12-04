@@ -17,3 +17,5 @@ jobs:
           node-version: '20'
       - name: 점수 모듈 테스트
         run: node test/scorer.test.js
+      - name: 테스트 역방향 시험
+        run: node test/selftest_mutations.js
