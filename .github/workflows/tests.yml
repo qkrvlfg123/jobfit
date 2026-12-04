@@ -1,0 +1,19 @@
+# 매칭 점수 모듈 유닛 테스트 자동 실행. node 표준 모듈만 쓰고 빌드·설치 단계가 없다.
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: 점수 모듈 테스트
+        run: node test/scorer.test.js
